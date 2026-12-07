@@ -72,6 +72,7 @@ python games/moon-landing/moon_landing.py
 
 ```
 banner.txt           ASCII logo (also at the top of this README)
+LICENSE              MIT
 launcher.py          menu; finds games by their game.toml and runs each in its own process
 leaderboard.py       high-score storage (SQLite); used only by the launcher
 leaderboard.db       created on first run; untracked, owner-only
@@ -121,3 +122,7 @@ leaves the menu running. Conventions for games:
   `Path(__file__).parent / "assets" / ...` so the game works from any directory.
 - **Dependencies go in `requirements.txt`.** `environment.yml` reads from it. After adding
   one, update an existing env with `pip install -r requirements.txt`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
