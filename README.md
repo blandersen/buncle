@@ -1,0 +1,102 @@
+```
+__/\\\\\\\\\\\\\____/\\\________/\\\__/\\\\\_____/\\\________/\\\\\\\\\__/\\\______________/\\\\\\\\\\\\\\\_
+ _\/\\\/////////\\\_\/\\\_______\/\\\_\/\\\\\\___\/\\\_____/\\\////////__\/\\\_____________\/\\\///////////__
+  _\/\\\_______\/\\\_\/\\\_______\/\\\_\/\\\/\\\__\/\\\___/\\\/___________\/\\\_____________\/\\\_____________
+   _\/\\\\\\\\\\\\\\__\/\\\_______\/\\\_\/\\\//\\\_\/\\\__/\\\_____________\/\\\_____________\/\\\\\\\\\\\_____
+    _\/\\\/////////\\\_\/\\\_______\/\\\_\/\\\\//\\\\/\\\_\/\\\_____________\/\\\_____________\/\\\///////______
+     _\/\\\_______\/\\\_\/\\\_______\/\\\_\/\\\_\//\\\/\\\_\//\\\____________\/\\\_____________\/\\\_____________
+      _\/\\\_______\/\\\_\//\\\______/\\\__\/\\\__\//\\\\\\__\///\\\__________\/\\\_____________\/\\\_____________
+       _\/\\\\\\\\\\\\\/___\///\\\\\\\\\/___\/\\\___\//\\\\\____\////\\\\\\\\\_\/\\\\\\\\\\\\\\\_\/\\\\\\\\\\\\\\\_
+        _\/////////////_______\/////////_____\///_____\/////________\/////////__\///////////////__\///////////////__
+```
+
+# Buncles Arcade
+
+A collection of classic-style arcade games written in Python with pygame, plus a launcher
+menu to pick and play them.
+
+## Setup
+
+Requires Python 3.11 or newer (the launcher uses `tomllib`). All Python dependencies are
+listed in `requirements.txt`.
+
+**conda**
+
+```bash
+conda env create -f environment.yml      # creates the "buncles-arcade" env
+conda activate buncles-arcade
+```
+
+To use a different env name, add `-n <name>` to the create command. If you already have
+an environment you want to use, activate it and run `pip install -r requirements.txt`.
+
+**venv / pip**
+
+```bash
+python -m venv .venv
+source .venv/bin/activate                # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+## Play
+
+```bash
+python launcher.py
+```
+
+Use UP/DOWN (or the mouse) to pick a game and ENTER to play it. Press ESC in a game to
+return to the menu, and ESC in the menu to quit.
+
+Each game is also a standalone script, so you can run one directly:
+
+```bash
+python games/lunar-lander/lunar_lander.py
+```
+
+## Games
+
+| Game | Folder |
+|---|---|
+| Lunar Lander | `games/lunar-lander/` |
+
+## Layout
+
+```
+banner.txt           ASCII logo (also at the top of this README)
+launcher.py          menu; finds games by their game.toml and runs each in its own process
+requirements.txt     every Python dependency (the only place to add one)
+environment.yml      conda env: Python + pip install -r requirements.txt
+games/
+  lunar-lander/
+    game.toml        manifest read by the launcher
+    lunar_lander.py
+```
+
+## Adding a game
+
+1. Create `games/<slug>/` with the game's code. The game must run on its own as
+   `python <entry>`.
+2. Add `games/<slug>/game.toml`:
+
+   ```toml
+   name = "Lunar Lander"                 # required: menu title
+   entry = "lunar_lander.py"             # required: script path relative to the folder
+   description = "One or two sentences." # optional
+
+   [controls]                            # optional: listed in this order
+   "LEFT / RIGHT" = "rotate"
+   "ESC" = "back to arcade"
+   ```
+
+3. Run `python launcher.py --list`. It prints every game the menu will show and the
+   reason for any folder it skipped, and exits non-zero if something was skipped.
+
+The launcher runs each game with the launcher's own Python interpreter, with the game's
+folder as the working directory. A game crash prints its traceback to the terminal and
+leaves the menu running. Conventions for games:
+
+- **ESC quits.** Exiting the process is how you get back to the menu.
+- **Find files relative to the script.** Load assets with
+  `Path(__file__).parent / "assets" / ...` so the game works from any directory.
+- **Dependencies go in `requirements.txt`.** `environment.yml` reads from it. After adding
+  one, update an existing env with `pip install -r requirements.txt`.

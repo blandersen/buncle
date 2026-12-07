@@ -1,0 +1,3 @@
+# Python dependencies for the launcher and every game.
+# environment.yml installs from this file, so add new packages here only.
+pygame>=2.6,<3
