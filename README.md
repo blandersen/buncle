@@ -47,7 +47,14 @@ python launcher.py
 Use UP/DOWN (or the mouse) to pick a game and ENTER to play it. Press ESC in a game to
 return to the menu, and ESC in the menu to quit.
 
-Each game is also a standalone script, so you can run one directly:
+When you leave a game, the launcher takes your best score from that session (finished games
+or the one in progress). If it makes the game's top 10, you enter three initials (type them
+or use UP/DOWN, ENTER to save, ESC to skip). Each game's high scores appear in its panel in
+the menu. They are kept in `leaderboard.db` at the repo root, which git ignores and which is
+created readable only by your user. Delete the file to reset every board.
+
+Each game is also a standalone script, so you can run one directly. Scores are only
+recorded through the launcher:
 
 ```bash
 python games/lunar-lander/lunar_lander.py
@@ -57,6 +64,7 @@ python games/lunar-lander/lunar_lander.py
 
 | Game | Folder |
 |---|---|
+| Brick Bash | `games/brickbreaker/` |
 | Line Claim | `games/qix/` |
 | Lunar Lander | `games/lunar-lander/` |
 
@@ -65,9 +73,14 @@ python games/lunar-lander/lunar_lander.py
 ```
 banner.txt           ASCII logo (also at the top of this README)
 launcher.py          menu; finds games by their game.toml and runs each in its own process
+leaderboard.py       high-score storage (SQLite); used only by the launcher
+leaderboard.db       created on first run; untracked, owner-only
 requirements.txt     every Python dependency (the only place to add one)
 environment.yml      conda env: Python + pip install -r requirements.txt
 games/
+  brickbreaker/        Brick Bash
+    game.toml
+    brickbreaker.py
   lunar-lander/
     game.toml        manifest read by the launcher
     lunar_lander.py
@@ -100,6 +113,10 @@ folder as the working directory. A game crash prints its traceback to the termin
 leaves the menu running. Conventions for games:
 
 - **ESC quits.** Exiting the process is how you get back to the menu.
+- **Report a score on exit.** To get a leaderboard, print `BUNCLE_SCORE <n>` (a positive
+  integer, the session's best) on its own line to stdout just before exiting. The launcher
+  captures stdout to read it and echoes the rest. Games never touch the database, so they
+  still run standalone.
 - **Find files relative to the script.** Load assets with
   `Path(__file__).parent / "assets" / ...` so the game works from any directory.
 - **Dependencies go in `requirements.txt`.** `environment.yml` reads from it. After adding

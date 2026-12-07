@@ -10,23 +10,32 @@ A game is a folder games/<slug>/ holding a game.toml manifest:
     [controls]                          # optional: key = action, shown in this order
     "LEFT / RIGHT" = "rotate"
 
+A game that prints `BUNCLE_SCORE <n>` to stdout before exiting gets a leaderboard:
+if n makes the game's top 10, the launcher asks for three initials and stores the
+entry in leaderboard.db (see leaderboard.py). Boards are shown only here.
+
 Usage:
     python launcher.py           open the menu
     python launcher.py --list    check manifests and print what the menu would show
 """
 import argparse
 import os
+import sqlite3
 import subprocess
 import sys
+import time
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from leaderboard import INITIALS, Leaderboard, parse_score
 
 os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 import pygame  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
 GAMES_DIR = ROOT / "games"
+DB_PATH = ROOT / "leaderboard.db"
 
 W, H = 1024, 768
 FPS = 60
@@ -36,6 +45,8 @@ BLACK = (0, 0, 0)
 
 LIST_X, LIST_Y, ROW_H, ROWS = 56, 190, 44, 10   # game list column, ROWS visible at once
 PANEL_X = 410                                    # left edge of the details panel
+BOARD_W, BOARD_ROW_H = 184, 22                   # high-score column at the panel's right edge
+ENTRY_GUARD = 0.5      # s; initials entry ignores keys this long, so a key mashed to quit a game can't skip it
 
 
 @dataclass
@@ -91,13 +102,19 @@ def discover_games(games_dir=GAMES_DIR):
 
 
 def run_game(game):
-    """Run the game's script with this interpreter from its own folder; return exit code."""
+    """Run the game's script with this interpreter from its own folder.
+
+    Returns (exit code, reported score or None). stdout is captured to read the
+    BUNCLE_SCORE line, then echoed; stderr (tracebacks) goes straight to the terminal.
+    """
     try:
-        return subprocess.run([sys.executable, str(game.entry)],
-                              cwd=game.entry.parent).returncode
+        proc = subprocess.run([sys.executable, str(game.entry)], cwd=game.entry.parent,
+                              stdout=subprocess.PIPE, text=True, errors="replace")
     except OSError as e:
         print(f"could not start {game.name}: {e}", file=sys.stderr)
-        return -1
+        return -1, None
+    sys.stdout.write(proc.stdout)
+    return proc.returncode, parse_score(proc.stdout)
 
 
 # ---------------------------------------------------------------- menu
@@ -116,15 +133,62 @@ def wrap(text, font, width):
     return lines
 
 
+def ordinal(n):
+    suffix = "TH" if 10 <= n % 100 <= 20 else {1: "ST", 2: "ND", 3: "RD"}.get(n % 10, "TH")
+    return f"{n}{suffix}"
+
+
+class InitialsEntry:
+    """Arcade-style three-letter name entry for a score that made a game's board."""
+
+    def __init__(self, game, score, rank, prefill):
+        self.game, self.score, self.rank = game, score, rank
+        self.letters = list(prefill if prefill and INITIALS.fullmatch(prefill) else "AAA")
+        self.pos = 0
+        self.opened = time.monotonic()
+
+    @property
+    def initials(self):
+        return "".join(self.letters)
+
+    def key(self, e):
+        """Apply a KEYDOWN event; return "save", "skip" or None."""
+        if time.monotonic() - self.opened < ENTRY_GUARD:
+            return None
+        if e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            return "save"
+        if e.key == pygame.K_ESCAPE:
+            return "skip"
+        if pygame.K_a <= e.key <= pygame.K_z:
+            self.letters[self.pos] = chr(e.key).upper()
+            self.pos = min(self.pos + 1, 2)
+        elif e.key in (pygame.K_UP, pygame.K_DOWN):
+            step = 1 if e.key == pygame.K_UP else -1
+            self.letters[self.pos] = chr((ord(self.letters[self.pos]) - 65 + step) % 26 + 65)
+        elif e.key in (pygame.K_LEFT, pygame.K_BACKSPACE):
+            self.pos = max(self.pos - 1, 0)
+        elif e.key == pygame.K_RIGHT:
+            self.pos = min(self.pos + 1, 2)
+        return None
+
+
 class Menu:
-    def __init__(self, games, skipped):
+    def __init__(self, games, skipped, board):
         self.games = games
         self.sel = 0
         self.top = 0           # index of the first visible row when the list scrolls
         self.row_rects = []    # (rect, game index) from the last draw, for mouse hits
         self.status = (f"{len(skipped)} FOLDER(S) SKIPPED - RUN: python launcher.py --list"
                        if skipped else "")
+        self.board = board     # Leaderboard, or None when the database is unavailable
+        self.boards = {}       # slug -> top rows, cached so the DB isn't queried every frame
+        self.entry = None      # InitialsEntry while a new high score is being named
+        self.fresh = None      # row id of the entry just saved, outlined on its board
+        if board is None:
+            self.status = "LEADERBOARD UNAVAILABLE - SEE TERMINAL"
         self.title = pygame.font.Font(None, 84)
+        self.big = pygame.font.Font(None, 60)
+        self.huge = pygame.font.Font(None, 120)
         self.font = pygame.font.Font(None, 34)
         self.small = pygame.font.Font(None, 26)
 
@@ -136,11 +200,55 @@ class Menu:
     def row_at(self, pos):
         return next((i for rect, i in self.row_rects if rect.collidepoint(pos)), None)
 
+    # -- leaderboard
+    def db_failed(self, err):
+        print(f"leaderboard disabled: {err}", file=sys.stderr)
+        self.board, self.entry = None, None
+        self.status = "LEADERBOARD UNAVAILABLE - SEE TERMINAL"
+
+    def scores(self, slug):
+        """Cached top rows for a game, or None when the database is unavailable."""
+        if self.board is not None and slug not in self.boards:
+            try:
+                self.boards[slug] = self.board.top(slug)
+            except sqlite3.Error as e:
+                self.db_failed(e)
+        return self.boards.get(slug) if self.board is not None else None
+
+    def offer_entry(self, game, score):
+        """Open initials entry if a game's reported score makes its board."""
+        if self.board is None or score is None:
+            return
+        try:
+            rank = self.board.rank(game.slug, score)
+            if rank:
+                self.entry = InitialsEntry(game, score, rank, self.board.last_initials())
+        except sqlite3.Error as e:
+            self.db_failed(e)
+
+    def finish_entry(self, action):
+        e, self.entry = self.entry, None
+        if action != "save":
+            return
+        try:
+            self.fresh = self.board.add(e.game.slug, e.initials, e.score)
+        except sqlite3.Error as err:
+            self.db_failed(err)
+        self.boards.pop(e.game.slug, None)
+
+    # -- drawing
     def draw(self, surf, t):
         surf.fill(BLACK)
         pygame.draw.rect(surf, WHITE, (16, 16, W - 32, H - 32), 2)
         self.center(surf, "BUNCLE", 64, self.title, WHITE)
         pygame.draw.line(surf, DIM, (56, 150), (W - 56, 150))
+
+        if self.entry:
+            self.draw_entry(surf, t)
+            self.center(surf, self.status, H - 108, self.small, WHITE)
+            self.center(surf, "A-Z / UP DOWN  LETTER      LEFT RIGHT  MOVE      ENTER  SAVE      ESC  SKIP",
+                        H - 66, self.small, DIM)
+            return
 
         if self.games:
             self.draw_list(surf)
@@ -185,8 +293,9 @@ class Menu:
         for line in wrap(game.description, self.small, width):
             surf.blit(self.small.render(line, True, WHITE), (x, y))
             y += 26
+        y += 26
+        self.draw_board(surf, game.slug, W - 56 - BOARD_W, y)
         if game.controls:
-            y += 26
             surf.blit(self.small.render("CONTROLS", True, DIM), (x, y))
             y += 34
             key_w = max(self.small.size(k)[0] for k in game.controls) + 30
@@ -194,6 +303,41 @@ class Menu:
                 surf.blit(self.small.render(key, True, WHITE), (x, y))
                 surf.blit(self.small.render(action, True, DIM), (x + key_w, y))
                 y += 28
+
+    def draw_board(self, surf, slug, x, y):
+        surf.blit(self.small.render("HIGH SCORES", True, DIM), (x, y))
+        y += 34
+        rows = self.scores(slug)
+        if not rows:
+            msg = "UNAVAILABLE" if rows is None else "NO SCORES YET"
+            surf.blit(self.small.render(msg, True, DIM), (x, y))
+            return
+        right = x + BOARD_W
+        for place, (row_id, initials, score) in enumerate(rows, 1):
+            if row_id == self.fresh:
+                pygame.draw.rect(surf, WHITE, (x - 8, y - 3, BOARD_W + 16, BOARD_ROW_H), 1)
+            rank = self.small.render(str(place), True, DIM)
+            surf.blit(rank, (x + 22 - rank.get_width(), y))
+            surf.blit(self.small.render(initials, True, WHITE), (x + 36, y))
+            pts = self.small.render(f"{score:,}", True, WHITE)
+            surf.blit(pts, (right - pts.get_width(), y))
+            y += BOARD_ROW_H
+
+    def draw_entry(self, surf, t):
+        e = self.entry
+        self.center(surf, "NEW HIGH SCORE", 210, self.big, WHITE)
+        self.center(surf, f"{e.game.name.upper()}     {e.score:,}     {ordinal(e.rank)} PLACE",
+                    285, self.font, DIM)
+        box_w, box_h, gap = 100, 130, 30
+        x0 = W // 2 - (3 * box_w + 2 * gap) // 2
+        for i, ch in enumerate(e.letters):
+            rect = pygame.Rect(x0 + i * (box_w + gap), 350, box_w, box_h)
+            current = i == e.pos
+            pygame.draw.rect(surf, WHITE if current else DIM, rect, 3 if current else 1)
+            if not current or int(t * 3) % 3:
+                img = self.huge.render(ch, True, WHITE)
+                surf.blit(img, img.get_rect(center=rect.center))
+        self.center(surf, "ENTER YOUR INITIALS", 525, self.small, DIM)
 
     @staticmethod
     def center(surf, text, y, font, color):
@@ -209,11 +353,19 @@ def open_window():
     return screen
 
 
+def open_board():
+    try:
+        return Leaderboard(DB_PATH)
+    except (OSError, sqlite3.Error) as e:
+        print(f"leaderboard disabled: cannot open {DB_PATH}: {e}", file=sys.stderr)
+        return None
+
+
 def run_menu(games, skipped):
     # Only display + font: the launcher must not hold audio/joystick devices a game needs.
     pygame.font.init()
     screen = open_window()
-    menu = Menu(games, skipped)
+    menu = Menu(games, skipped, open_board())
     clock = pygame.time.Clock()
     t = 0.0
 
@@ -223,6 +375,12 @@ def run_menu(games, skipped):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
+            if menu.entry:
+                if event.type == pygame.KEYDOWN:
+                    action = menu.entry.key(event)
+                    if action:
+                        menu.finish_entry(action)
+                continue
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     return
@@ -247,8 +405,13 @@ def run_menu(games, skipped):
             # Close the menu window while the game owns the screen; the menu loop
             # would otherwise stop pumping events and macOS flags it as hung.
             pygame.display.quit()
-            code = run_game(launch)
-            menu.status = "" if code == 0 else f"{launch.name.upper()} EXITED WITH CODE {code} - SEE TERMINAL"
+            code, score = run_game(launch)
+            if code != 0:
+                menu.status = f"{launch.name.upper()} EXITED WITH CODE {code} - SEE TERMINAL"
+            elif menu.board is not None:
+                menu.status = ""
+            menu.fresh = None
+            menu.offer_entry(launch, score)
             screen = open_window()
             pygame.event.clear()
             continue

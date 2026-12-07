@@ -22,8 +22,10 @@ Rules:
     From level 3 on there are two creatures. Wall them into separate
     regions for a big split bonus that ends the level instantly.
 
+On exit it prints `BUNCLE_SCORE <best score this session>` for the Buncle launcher.
+
 Install:  pip install pygame
-Run:      python qix_game.py
+Run:      python qix.py
 """
 import math
 import random
@@ -177,9 +179,11 @@ class Game:
         self.big = pygame.font.Font(None, 52)
         self.field = pygame.Surface((GW, GH))
         self.dir_stack = []
+        self.best = self.score = 0     # best covers earlier games this session
         self.new_game()
 
     def new_game(self):
+        self.best = max(self.best, self.score)
         self.score = 0
         self.lives = LIVES
         self.level = 1
@@ -546,6 +550,11 @@ class Game:
             center(f"FINAL SCORE {self.score}  -  PRESS ENTER", OY + GH * CELL // 2 + 25, self.font)
 
 
+def report_score(score):
+    """Print the session's best score; the Buncle launcher reads this line for its leaderboard."""
+    print(f"BUNCLE_SCORE {score}", flush=True)
+
+
 def main():
     pygame.init()
     screen = pygame.display.set_mode((W, H))
@@ -556,6 +565,7 @@ def main():
         dt = min(clock.tick(FPS) / 1000.0, 0.05)
         for e in pygame.event.get():
             if e.type == pygame.QUIT or (e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE):
+                report_score(max(game.best, game.score))
                 pygame.quit()
                 sys.exit()
             game.handle_event(e)

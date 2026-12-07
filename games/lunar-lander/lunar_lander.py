@@ -13,6 +13,8 @@ Rules:
     Hard landing     = 15 x multiplier
     Crashing costs 150 fuel. The game ends when you run out of fuel.
 
+On exit it prints `BUNCLE_SCORE <best score this session>` for the Buncle launcher.
+
 Install:  pip install pygame
 Run:      python lunar_lander.py
 """
@@ -114,9 +116,11 @@ class Game:
         self.big = pygame.font.Font(None, 48)
         self.stars = [(random.randint(0, W), random.randint(0, H // 2))
                       for _ in range(80)]
+        self.best = self.score = 0     # best covers earlier games this session
         self.reset()
 
     def reset(self):
+        self.best = max(self.best, self.score)
         self.score = 0
         self.fuel = FUEL_START
         self.time = 0.0
@@ -345,6 +349,11 @@ class Game:
         surf.blit(img, (W / 2 - img.get_width() / 2, y))
 
 
+def report_score(score):
+    """Print the session's best score; the Buncle launcher reads this line for its leaderboard."""
+    print(f"BUNCLE_SCORE {score}", flush=True)
+
+
 def main():
     pygame.init()
     screen = pygame.display.set_mode((W, H))
@@ -357,6 +366,7 @@ def main():
         for event in pygame.event.get():
             if event.type == pygame.QUIT or (
                     event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
+                report_score(max(game.best, game.score))
                 pygame.quit()
                 sys.exit()
             if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
