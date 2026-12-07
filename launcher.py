@@ -1,5 +1,5 @@
 """
-Buncles Arcade launcher: a menu of every game under games/, each run in its own process.
+Buncle launcher: a menu of every game under games/, each run in its own process.
 
 A game is a folder games/<slug>/ holding a game.toml manifest:
 
@@ -139,7 +139,7 @@ class Menu:
     def draw(self, surf, t):
         surf.fill(BLACK)
         pygame.draw.rect(surf, WHITE, (16, 16, W - 32, H - 32), 2)
-        self.center(surf, "BUNCLES ARCADE", 64, self.title, WHITE)
+        self.center(surf, "BUNCLE", 64, self.title, WHITE)
         pygame.draw.line(surf, DIM, (56, 150), (W - 56, 150))
 
         if self.games:
@@ -205,7 +205,7 @@ class Menu:
 def open_window():
     pygame.display.init()
     screen = pygame.display.set_mode((W, H))
-    pygame.display.set_caption("Buncles Arcade")
+    pygame.display.set_caption("Buncle")
     return screen
 
 
@@ -258,7 +258,7 @@ def run_menu(games, skipped):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Buncles Arcade launcher")
+    parser = argparse.ArgumentParser(description="Buncle arcade launcher")
     parser.add_argument("--list", action="store_true",
                         help="check game manifests and print the menu contents without a window")
     args = parser.parse_args()

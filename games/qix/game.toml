@@ -1,0 +1,10 @@
+name = "Line Claim"
+entry = "qix.py"
+description = "Draw lines into open space to wall off territory while a swirling line-creature roams the field and sparks chase you along the edges. Claim 75% of the field to clear the level."
+
+[controls]
+"ARROWS" = "move"
+"Z / SPACE" = "fast draw"
+"X / SHIFT" = "slow draw (2x points)"
+"ENTER" = "continue"
+"ESC" = "back to arcade"

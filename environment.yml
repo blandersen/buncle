@@ -1,5 +1,5 @@
 # conda supplies Python; packages come from requirements.txt (the single list of deps).
-name: buncles-arcade
+name: buncle
 channels:
   - conda-forge
 dependencies:

@@ -10,7 +10,7 @@ __/\\\\\\\\\\\\\____/\\\________/\\\__/\\\\\_____/\\\________/\\\\\\\\\__/\\\___
         _\/////////////_______\/////////_____\///_____\/////________\/////////__\///////////////__\///////////////__
 ```
 
-# Buncles Arcade
+# Buncle
 
 A collection of classic-style arcade games written in Python with pygame, plus a launcher
 menu to pick and play them.
@@ -23,8 +23,8 @@ listed in `requirements.txt`.
 **conda**
 
 ```bash
-conda env create -f environment.yml      # creates the "buncles-arcade" env
-conda activate buncles-arcade
+conda env create -f environment.yml      # creates the "buncle" env
+conda activate buncle
 ```
 
 To use a different env name, add `-n <name>` to the create command. If you already have
@@ -57,6 +57,7 @@ python games/lunar-lander/lunar_lander.py
 
 | Game | Folder |
 |---|---|
+| Line Claim | `games/qix/` |
 | Lunar Lander | `games/lunar-lander/` |
 
 ## Layout
@@ -70,6 +71,9 @@ games/
   lunar-lander/
     game.toml        manifest read by the launcher
     lunar_lander.py
+  qix/                 Line Claim
+    game.toml
+    qix.py
 ```
 
 ## Adding a game
