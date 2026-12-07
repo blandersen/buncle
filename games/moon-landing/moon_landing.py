@@ -1,5 +1,5 @@
 """
-Lunar Lander - a vector-style arcade lander game in Python/pygame.
+Moon Landing - a vector-style arcade lander game in Python/pygame.
 
 Controls:
     LEFT / RIGHT   rotate the lander
@@ -16,7 +16,7 @@ Rules:
 On exit it prints `BUNCLE_SCORE <best score this session>` for the Buncle launcher.
 
 Install:  pip install pygame
-Run:      python lunar_lander.py
+Run:      python moon_landing.py
 """
 import bisect
 import math
@@ -357,7 +357,7 @@ def report_score(score):
 def main():
     pygame.init()
     screen = pygame.display.set_mode((W, H))
-    pygame.display.set_caption("Lunar Lander")
+    pygame.display.set_caption("Moon Landing")
     clock = pygame.time.Clock()
     game = Game()
 

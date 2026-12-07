@@ -57,16 +57,16 @@ Each game is also a standalone script, so you can run one directly. Scores are o
 recorded through the launcher:
 
 ```bash
-python games/lunar-lander/lunar_lander.py
+python games/moon-landing/moon_landing.py
 ```
 
 ## Games
 
 | Game | Folder |
 |---|---|
-| Brick Bash | `games/brickbreaker/` |
-| Line Claim | `games/qix/` |
-| Lunar Lander | `games/lunar-lander/` |
+| Brick Bash | `games/brick-bash/` |
+| Line Claim | `games/line-claim/` |
+| Moon Landing | `games/moon-landing/` |
 
 ## Layout
 
@@ -78,15 +78,15 @@ leaderboard.db       created on first run; untracked, owner-only
 requirements.txt     every Python dependency (the only place to add one)
 environment.yml      conda env: Python + pip install -r requirements.txt
 games/
-  brickbreaker/        Brick Bash
-    game.toml
-    brickbreaker.py
-  lunar-lander/
+  brick-bash/
     game.toml        manifest read by the launcher
-    lunar_lander.py
-  qix/                 Line Claim
+    brick_bash.py
+  line-claim/
     game.toml
-    qix.py
+    line_claim.py
+  moon-landing/
+    game.toml
+    moon_landing.py
 ```
 
 ## Adding a game
@@ -96,8 +96,8 @@ games/
 2. Add `games/<slug>/game.toml`:
 
    ```toml
-   name = "Lunar Lander"                 # required: menu title
-   entry = "lunar_lander.py"             # required: script path relative to the folder
+   name = "Moon Landing"                 # required: menu title
+   entry = "moon_landing.py"             # required: script path relative to the folder
    description = "One or two sentences." # optional
 
    [controls]                            # optional: listed in this order

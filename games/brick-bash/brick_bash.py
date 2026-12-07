@@ -1,5 +1,5 @@
 """
-Brick Bash - a brick-breaker arcade game in Python/pygame.
+Brick Bash - a paddle-and-ball arcade game in Python/pygame.
 
 Controls:
     MOUSE  or  LEFT / RIGHT  (A / D)   move the paddle
@@ -23,7 +23,7 @@ Rules:
 
 On exit it prints `BUNCLE_SCORE <best score this session>` for the Buncle launcher.
 
-Run:  python brickbreaker.py
+Run:  python brick_bash.py
 """
 import math
 import random

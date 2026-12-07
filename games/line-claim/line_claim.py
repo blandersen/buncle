@@ -1,5 +1,5 @@
 """
-Line Claim - a Qix-style territory game in Python/pygame.
+Line Claim - a territory-claiming arcade game in Python/pygame.
 
 Controls:
     ARROWS             move (along the edges, or drawing into open space)
@@ -25,7 +25,7 @@ Rules:
 On exit it prints `BUNCLE_SCORE <best score this session>` for the Buncle launcher.
 
 Install:  pip install pygame
-Run:      python qix.py
+Run:      python line_claim.py
 """
 import math
 import random
@@ -47,7 +47,7 @@ FUSE_DELAY = 0.4        # s of standing still before the fuse lights
 FUSE_SPEED = 22.0       # cells/s
 TARGET = 0.75
 SPARK_INTERVAL = 12.0   # s between new sparks
-QIX_MAX_LEN = 22.0
+CREATURE_MAX_LEN = 22.0
 LIVES = 3
 
 EMPTY, EDGE, TRAIL, FILL_FAST, FILL_SLOW = 0, 1, 2, 3, 4
@@ -68,7 +68,7 @@ def to_screen(gx, gy):
 
 
 # ---------------------------------------------------------------- creature
-class Qix:
+class Creature:
     """Two wandering endpoints joined by a line, leaving a fading trail."""
 
     def __init__(self, game, x, y, speed):
@@ -114,7 +114,7 @@ class Qix:
         # keep the two ends loosely tethered
         (x1, y1), (x2, y2) = self.p
         d = math.hypot(x2 - x1, y2 - y1)
-        if d > QIX_MAX_LEN:
+        if d > CREATURE_MAX_LEN:
             self.v[1] = [(x1 - x2) / d * self.speed, (y1 - y2) / d * self.speed]
         elif d < 3:
             self.v[1] = self._rand_vel()
@@ -205,10 +205,10 @@ class Game:
         self.stall = 0.0
         self.fuse = 0.0
         qspeed = min(18 + 4 * self.level, 45)
-        n_qix = 2 if self.level >= 3 else 1
-        self.qixes = [Qix(self, GW / 2 + random.uniform(-20, 20),
+        n_creatures = 2 if self.level >= 3 else 1
+        self.creatures = [Creature(self, GW / 2 + random.uniform(-20, 20),
                           GH / 2 + random.uniform(-15, 15), qspeed)
-                      for _ in range(n_qix)]
+                      for _ in range(n_creatures)]
         self.spark_speed = min(16 + 2 * self.level, 28)
         self.max_sparks = min(2 + self.level, 6)
         self.sparks = []
@@ -287,7 +287,7 @@ class Game:
             self.update_player(dt, keys)
             if self.state != "playing":
                 return
-            for q in self.qixes:
+            for q in self.creatures:
                 q.update(dt)
             for s in self.sparks:
                 s.update(dt, self.grid)
@@ -383,7 +383,7 @@ class Game:
         # flood-fill open space from each creature; everything else gets claimed
         keep = bytearray(GW * GH)
         regions = 0
-        for q in self.qixes:
+        for q in self.creatures:
             sx, sy = int(q.p[0][0]), int(q.p[0][1])
             s = sy * GW + sx
             if g[s] != EMPTY or keep[s]:
@@ -431,13 +431,13 @@ class Game:
         for s in self.sparks:
             if g[s.y * GW + s.x] != EDGE:
                 s.x, s.y = self.nearest_edge(s.x, s.y)
-        for q in self.qixes:
+        for q in self.creatures:
             for k in (0, 1):
                 cx, cy = int(q.p[k][0]), int(q.p[k][1])
                 if g[cy * GW + cx] != EMPTY:
                     q.p[k] = list(q.p[1 - k])
 
-        if len(self.qixes) > 1 and regions > 1:
+        if len(self.creatures) > 1 and regions > 1:
             bonus = 5000 * self.level
             self.score += bonus
             self.level_clear(f"SPLIT!  +{bonus}")
@@ -458,7 +458,7 @@ class Game:
                 return
         if not self.drawing:
             return
-        for q in self.qixes:
+        for q in self.creatures:
             if q.hit_trail:
                 self.die("THE LINE WAS CUT")
                 return
@@ -496,7 +496,7 @@ class Game:
     def draw(self, surf):
         surf.fill((0, 0, 0))
         surf.blit(pygame.transform.scale(self.field, (GW * CELL, GH * CELL)), (OX, OY))
-        for q in self.qixes:
+        for q in self.creatures:
             q.draw(surf)
         for s in self.sparks:
             s.draw(surf, self.t)

@@ -1,5 +1,5 @@
-name = "Lunar Lander"
-entry = "lunar_lander.py"
+name = "Moon Landing"
+entry = "moon_landing.py"
 description = "Set a descent module down on the flat pads of a jagged moonscape. Narrow pads pay more, crashes cost fuel, and the game ends when the tank runs dry."
 
 [controls]

@@ -1,5 +1,5 @@
 name = "Brick Bash"
-entry = "brickbreaker.py"
+entry = "brick_bash.py"
 description = "Bounce a ball off your paddle to smash every brick. Where it lands on the paddle sets the angle, tough bricks take extra hits, steel never breaks, and falling capsules grant power-ups."
 
 [controls]

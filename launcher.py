@@ -3,8 +3,8 @@ Buncle launcher: a menu of every game under games/, each run in its own process.
 
 A game is a folder games/<slug>/ holding a game.toml manifest:
 
-    name        = "Lunar Lander"        # required: title shown in the menu
-    entry       = "lunar_lander.py"     # required: script to run, relative to the folder
+    name        = "Moon Landing"        # required: title shown in the menu
+    entry       = "moon_landing.py"     # required: script to run, relative to the folder
     description = "One or two lines."   # optional
 
     [controls]                          # optional: key = action, shown in this order
