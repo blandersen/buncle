@@ -67,6 +67,7 @@ python games/moon-landing/moon_landing.py
 | Brick Bash | `games/brick-bash/` |
 | Line Claim | `games/line-claim/` |
 | Moon Landing | `games/moon-landing/` |
+| Rock Drift | `games/rock-drift/` |
 
 ## Layout
 
@@ -88,6 +89,9 @@ games/
   moon-landing/
     game.toml
     moon_landing.py
+  rock-drift/
+    game.toml
+    rock_drift.py
 ```
 
 ## Adding a game

@@ -1,0 +1,12 @@
+name = "Rock Drift"
+entry = "rock_drift.py"
+description = "Steer a drifting ship through a wrap-around field of tumbling rocks that split when shot, while drones cross over and fire at you. The shield bounces rocks away but drains fast, and every cleared wave pays an accuracy bonus."
+
+[controls]
+"LEFT / RIGHT" = "rotate"
+"UP" = "thrust"
+"SPACE" = "fire"
+"DOWN / SHIFT" = "shield"
+"P" = "pause"
+"ENTER" = "restart"
+"ESC" = "back to arcade"
