@@ -66,6 +66,7 @@ python games/moon-landing/moon_landing.py
 |---|---|
 | 2-to-the-N | `games/two-to-the-n/` |
 | Brick Bash | `games/brick-bash/` |
+| Flaming Finger | `games/flaming-finger/` |
 | Line Claim | `games/line-claim/` |
 | Moon Landing | `games/moon-landing/` |
 | Rock Drift | `games/rock-drift/` |
@@ -84,6 +85,9 @@ games/
   brick-bash/
     game.toml        manifest read by the launcher
     brick_bash.py
+  flaming-finger/
+    game.toml
+    flaming_finger.py
   line-claim/
     game.toml
     line_claim.py

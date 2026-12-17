@@ -1,0 +1,9 @@
+name = "Flaming Finger"
+entry = "flaming_finger.py"
+description = "Press down on the start pad and trace a glowing random maze to the goal without lifting off or touching a wall. The clock starts when the maze appears, and every level narrows the corridors and cuts the time."
+
+[controls]
+"MOUSE / TOUCH" = "hold and trace"
+"P" = "pause"
+"ENTER" = "restart"
+"ESC" = "back to arcade"
