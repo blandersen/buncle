@@ -1,0 +1,10 @@
+name = "Bubby Trubby"
+entry = "bubby_trubby.py"
+description = "Fire a spike line straight up to pop bouncing bubbles that split into smaller, faster ones. Only one shot can be out at a time, a single touch costs a life, and the level clock is always running."
+
+[controls]
+"LEFT / RIGHT" = "move"
+"SPACE / UP" = "fire"
+"P" = "pause"
+"ENTER" = "restart"
+"ESC" = "back to arcade"
