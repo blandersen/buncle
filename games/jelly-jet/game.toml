@@ -1,0 +1,9 @@
+name = "Jelly Jet"
+entry = "jelly_jet.py"
+description = "Pulse a glowing jellyfish up through the gaps in an endless reef. It sinks between pulses, the gaps narrow and start to sway as the current speeds up, and pearls off the safe line pay extra."
+
+[controls]
+"SPACE / UP / CLICK" = "pulse"
+"P" = "pause"
+"ENTER" = "restart"
+"ESC" = "back to arcade"

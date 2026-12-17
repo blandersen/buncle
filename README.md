@@ -68,6 +68,7 @@ python games/moon-landing/moon_landing.py
 | Brick Bash | `games/brick-bash/` |
 | Bubby Trubby | `games/bubby-trubby/` |
 | Flaming Finger | `games/flaming-finger/` |
+| Jelly Jet | `games/jelly-jet/` |
 | Line Claim | `games/line-claim/` |
 | Moon Landing | `games/moon-landing/` |
 | Rock Drift | `games/rock-drift/` |
@@ -92,6 +93,9 @@ games/
   flaming-finger/
     game.toml
     flaming_finger.py
+  jelly-jet/
+    game.toml
+    jelly_jet.py
   line-claim/
     game.toml
     line_claim.py
