@@ -1,0 +1,9 @@
+name = "2-to-the-N"
+entry = "two_to_the_n.py"
+description = "Slide every tile at once and merge matching pairs into their double. A new tile drops in after each move, there is no final tile, and the game ends when the board locks up."
+
+[controls]
+"ARROWS / DRAG" = "slide"
+"E" = "numbers / powers"
+"ENTER" = "restart"
+"ESC" = "back to arcade"

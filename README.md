@@ -64,6 +64,7 @@ python games/moon-landing/moon_landing.py
 
 | Game | Folder |
 |---|---|
+| 2-to-the-N | `games/two-to-the-n/` |
 | Brick Bash | `games/brick-bash/` |
 | Line Claim | `games/line-claim/` |
 | Moon Landing | `games/moon-landing/` |
@@ -92,6 +93,9 @@ games/
   rock-drift/
     game.toml
     rock_drift.py
+  two-to-the-n/
+    game.toml
+    two_to_the_n.py
 ```
 
 ## Adding a game
